@@ -151,6 +151,10 @@ export const flowRunController: FastifyPluginAsyncTypebox = async (app) => {
         })
     })
 
+    app.get('/:id/traces', GetTracesRequest, async (req) => {
+        return flowRunService(req.log).getTraces(req.params.id)
+    })
+
 }
 
 const FlowRunFiltered = Type.Omit(FlowRun, ['pauseMetadata'])
