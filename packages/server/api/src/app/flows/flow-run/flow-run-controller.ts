@@ -17,6 +17,7 @@ import {
     RetryFlowRequestBody,
     SeekPage,
     SERVICE_KEY_SECURITY_OPENAPI,
+    StepExecutionTrace,
 } from '@activepieces/shared'
 import {
     FastifyPluginAsyncTypebox,
@@ -251,6 +252,28 @@ const ArchiveFlowRunRequest = {
     },
     schema: {
         body: BulkArchiveActionOnRunsRequestBody,
+    },
+}
+
+const GetTracesRequest = {
+    config: {
+        security: securityAccess.project(
+            [PrincipalType.USER, PrincipalType.SERVICE],
+            Permission.READ_RUN, {
+                type: ProjectResourceType.TABLE,
+                tableName: FlowRunEntity,
+            }),
+    },
+    schema: {
+        tags: ['flow-runs'],
+        description: 'Get Flow Run Traces',
+        security: [SERVICE_KEY_SECURITY_OPENAPI],
+        params: Type.Object({
+            id: ApId,
+        }),
+        response: {
+            [StatusCodes.OK]: Type.Array(StepExecutionTrace),
+        },
     },
 }
 

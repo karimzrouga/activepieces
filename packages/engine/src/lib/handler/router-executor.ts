@@ -13,6 +13,9 @@ export const routerExecuter: BaseExecutor<RouterAction> = {
         executionState,
         constants,
     }) {
+        // Capture start time for trace
+        const startTime = new Date().toISOString()
+        
         const { censoredInput, resolvedInput } = await constants.getPropsResolver(LATEST_CONTEXT_VERSION).resolve<RouterActionSettings>({
             unresolvedInput: {
                 ...action.settings,
@@ -20,14 +23,25 @@ export const routerExecuter: BaseExecutor<RouterAction> = {
             executionState,
         })
 
+        let result: FlowExecutorContext
         switch (resolvedInput.executionType) {
             case RouterExecutionType.EXECUTE_ALL_MATCH:
-                return handleRouterExecution({ action, executionState, constants, censoredInput, resolvedInput, routerExecutionType: RouterExecutionType.EXECUTE_ALL_MATCH })
+                result = await handleRouterExecution({ action, executionState, constants, censoredInput, resolvedInput, routerExecutionType: RouterExecutionType.EXECUTE_ALL_MATCH })
+                break
             case RouterExecutionType.EXECUTE_FIRST_MATCH:
-                return handleRouterExecution({ action, executionState, constants, censoredInput, resolvedInput, routerExecutionType: RouterExecutionType.EXECUTE_FIRST_MATCH })
+                result = await handleRouterExecution({ action, executionState, constants, censoredInput, resolvedInput, routerExecutionType: RouterExecutionType.EXECUTE_FIRST_MATCH })
+                break
             default:
                 throw new EngineGenericError('RouterExecutionTypeNotSupportedError', `Router execution type ${resolvedInput.executionType} is not supported`)
         }
+        
+        // Add execution trace
+        const stepOutput = result.getStepOutput(action.name)
+        if (stepOutput) {
+            return result.addStepTrace(action.name, stepOutput, startTime)
+        }
+        
+        return result
     },
 }
 

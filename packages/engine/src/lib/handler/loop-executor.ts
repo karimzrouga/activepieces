@@ -13,7 +13,10 @@ export const loopExecutor: BaseExecutor<LoopOnItemsAction> = {
         executionState,
         constants,
     }) {
+        // Capture start time for trace
+        const startTime = new Date().toISOString()
         const stepStartTime = performance.now()
+        
         const { resolvedInput, censoredInput } = await constants.getPropsResolver(LATEST_CONTEXT_VERSION).resolve<LoopOnActionResolvedSettings>({
             unresolvedInput: {
                 items: action.settings.items,
@@ -34,11 +37,13 @@ export const loopExecutor: BaseExecutor<LoopOnItemsAction> = {
                 .setStatus(StepOutputStatus.FAILED)
                 .setErrorMessage(errorMessage)
                 .setDuration( performance.now() - stepStartTime)
-            return newExecutionContext.upsertStep(action.name, failedStepOutput).setVerdict({ status: FlowRunStatus.FAILED, failedStep: {
+            const failedContext = newExecutionContext.upsertStep(action.name, failedStepOutput).setVerdict({ status: FlowRunStatus.FAILED, failedStep: {
                 name: action.name,
                 displayName: action.displayName,
                 message: errorMessage,
             } })
+            // Add trace for failed loop
+            return failedContext.addStepTrace(action.name, failedStepOutput, startTime)
         }
 
         const firstLoopAction = action.firstLoopAction
@@ -65,13 +70,19 @@ export const loopExecutor: BaseExecutor<LoopOnItemsAction> = {
             newExecutionContext = newExecutionContext.setCurrentPath(newExecutionContext.currentPath.removeLast())
 
             if (newExecutionContext.verdict.status !== FlowRunStatus.RUNNING) {
-                return newExecutionContext.upsertStep(action.name, stepOutput.setDuration(performance.now() - stepStartTime))
+                const finalStepOutput = stepOutput.setDuration(performance.now() - stepStartTime)
+                const finalContext = newExecutionContext.upsertStep(action.name, finalStepOutput)
+                // Add trace for interrupted loop
+                return finalContext.addStepTrace(action.name, finalStepOutput, startTime)
             }
 
             if (testSingleStepMode) {
                 break
             }
         }
-        return newExecutionContext.upsertStep(action.name, stepOutput.setDuration(performance.now() - stepStartTime))
+        const completedStepOutput = stepOutput.setDuration(performance.now() - stepStartTime)
+        const completedContext = newExecutionContext.upsertStep(action.name, completedStepOutput)
+        // Add trace for completed loop
+        return completedContext.addStepTrace(action.name, completedStepOutput, startTime)
     },
 }

@@ -2,6 +2,7 @@ import { Static, Type } from '@sinclair/typebox'
 import { BaseModelSchema, Nullable } from '../common/base-model'
 import { ApId } from '../common/id-generator'
 import { ExecutionState } from './execution/execution-output'
+import { StepExecutionTrace } from './execution/execution-trace'
 import { FlowRunStatus, PauseMetadata } from './execution/flow-execution'
 
 export const PARENT_RUN_ID_HEADER = 'ap-parent-run-id'
@@ -51,6 +52,7 @@ export const FlowRun = Type.Object({
     stepNameToTest: Type.Optional(Type.String()),
     archivedAt: Nullable(Type.String({ default: null })),
     stepsCount: Type.Optional(Type.Number()),
+    stepTraces: Type.Optional(Type.Array(StepExecutionTrace)),
 })
 
 export const FailedStep = Type.Object({

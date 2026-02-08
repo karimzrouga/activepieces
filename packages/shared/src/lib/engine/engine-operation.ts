@@ -44,7 +44,19 @@ export const enum EngineSocketEvent {
     SEND_FLOW_RESPONSE = 'send-flow-response',
     UPDATE_STEP_PROGRESS = 'update-step-progress',
 }
+/*
 
+ENGINE_RESPONSE: Sent by the engine to the worker/server with the result of an operation.
+ENGINE_STDOUT: Sent by the engine to stream stdout logs.
+ENGINE_STDERR: Sent by the engine to stream stderr logs.
+ENGINE_OPERATION: Sent by the server/worker to the engine to initiate an operation.
+UPDATE_RUN_PROGRESS: Sent by the engine to update the overall flow run status.
+UPLOAD_RUN_LOG: Sent by the engine to trigger log uploading or status updates.
+SEND_FLOW_RESPONSE: Sent by the engine to send a synchronous response (e.g., for HTTP triggers).
+UPDATE_STEP_PROGRESS: Sent by the engine to update the progress of a specific step (e.g., loops).
+
+
+*/
 
 export const EngineStdout = Type.Object({
     message: Type.String(),
@@ -207,10 +219,10 @@ export type EngineHttpResponse = Static<typeof EngineHttpResponse>
 
 export type ExecuteTriggerResponse<H extends TriggerHookType> = H extends TriggerHookType.RUN ? ExecuteTestOrRunTriggerResponse :
     H extends TriggerHookType.HANDSHAKE ? ExecuteHandshakeTriggerResponse :
-        H extends TriggerHookType.TEST ? ExecuteTestOrRunTriggerResponse :
-            H extends TriggerHookType.RENEW ? Record<string, never> :
-                H extends TriggerHookType.ON_DISABLE ? Record<string, never> :
-                    ExecuteOnEnableTriggerResponse
+    H extends TriggerHookType.TEST ? ExecuteTestOrRunTriggerResponse :
+    H extends TriggerHookType.RENEW ? Record<string, never> :
+    H extends TriggerHookType.ON_DISABLE ? Record<string, never> :
+    ExecuteOnEnableTriggerResponse
 
 export type ExecuteToolResponse = {
     status: ExecutionToolStatus

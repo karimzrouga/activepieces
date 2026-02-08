@@ -104,6 +104,7 @@ export const RunsMetadataUpsertData = Type.Composite([
         'logsFileId',
         'updated',
         'stepsCount',
+        'stepTraces',
     ])),
     Type.Object({
         requestId: Type.Optional(Type.String()),

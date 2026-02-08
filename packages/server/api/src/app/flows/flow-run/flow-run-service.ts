@@ -24,6 +24,8 @@ import {
     SampleDataFileType,
     SeekPage,
     UploadLogsBehavior,
+    StepExecutionTrace,
+    StepOutputStatus,
     WorkerJobType,
 } from '@activepieces/shared'
 import { context, propagation, trace } from '@opentelemetry/api'
@@ -46,6 +48,7 @@ import { FlowRunEntity } from './flow-run-entity'
 import { flowRunSideEffects } from './flow-run-side-effects'
 import { runsMetadataQueue } from './flow-runs-queue'
 import { flowRunLogsService } from './logs/flow-run-logs-service'
+import { FlowTrace, FlowTraceEntity } from './flow-trace/flow-trace-entity'
 
 const CANCELLABLE_STATUSES: FlowRunStatus[] = [FlowRunStatus.PAUSED, FlowRunStatus.QUEUED]
 
@@ -53,6 +56,7 @@ const CANCELLABLE_STATUSES: FlowRunStatus[] = [FlowRunStatus.PAUSED, FlowRunStat
 const tracer = trace.getTracer('flow-run-service')
 export const WEBHOOK_TIMEOUT_MS = system.getNumberOrThrow(AppSystemProp.WEBHOOK_TIMEOUT_SECONDS) * 1000
 export const flowRunRepo = repoFactory<FlowRun>(FlowRunEntity)
+export const flowTraceRepo = repoFactory<FlowTrace>(FlowTraceEntity)
 const USE_SIGNED_URL = system.getBoolean(AppSystemProp.S3_USE_SIGNED_URLS) ?? false
 
 export const flowRunService = (log: FastifyBaseLogger) => ({
@@ -285,7 +289,7 @@ export const flowRunService = (log: FastifyBaseLogger) => ({
                 'flowRun.executeTrigger': executeTrigger,
                 'flowRun.httpRequestId': httpRequestId ?? 'none',
             },
-        }, async (span) => {
+        }, async (span :any) => {
             try {
                 span.setAttribute('flowRun.flowId', flowId)
 
@@ -453,6 +457,10 @@ export const flowRunService = (log: FastifyBaseLogger) => ({
             body: {},
             headers: {},
         })
+    },
+    async getTraces(id: FlowRunId): Promise<StepExecutionTrace[]> {
+        const flowTrace = await flowTraceRepo().findOneBy({ flowRunId: id })
+        return flowTrace?.stepTraces ?? []
     },
 })
 

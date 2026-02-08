@@ -1,6 +1,7 @@
 import { Static, Type } from '@sinclair/typebox'
 import { Nullable } from '../common'
 import { FlowRunStatus, PauseMetadata } from '../flow-run/execution/flow-execution'
+import { StepExecutionTrace } from '../flow-run/execution/execution-trace'
 import { StepOutput } from '../flow-run/execution/step-output'
 import { FailedStep, FlowRun } from '../flow-run/flow-run'
 import { StepRunResponse } from '../flows/sample-data'
@@ -24,6 +25,7 @@ export const UploadRunLogsRequest = Type.Object({
     stepResponse: Type.Optional(StepRunResponse),
     pauseMetadata: Type.Optional(PauseMetadata),
     stepsCount: Type.Optional(Type.Number()),
+    stepTraces: Type.Optional(Type.Array(StepExecutionTrace)),
 })
 
 export type UploadRunLogsRequest = Static<typeof UploadRunLogsRequest>

@@ -66,6 +66,7 @@ export const createSandbox = (log: FastifyBaseLogger, sandboxId: string, options
                 let stdOut = ''
 
                 sandboxWebsocketServer.attachListener(sandboxId, async (event, payload) => {
+                    log.debug({ event, payload }, 'Received event from sandbox')
                     switch (event) {
                         case EngineSocketEvent.ENGINE_RESPONSE:
                             resolve({

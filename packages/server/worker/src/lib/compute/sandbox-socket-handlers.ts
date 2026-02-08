@@ -26,7 +26,7 @@ export const sandboxSockerHandler = (log: FastifyBaseLogger) => ({
         })
     },
     uploadRunLogs: async (request: UploadRunLogsRequest): Promise<void> => {
-        const { runId, projectId, workerHandlerId, status, tags, httpRequestId, stepNameToTest, logsFileId, failedStep, startTime, finishTime, stepResponse, pauseMetadata, stepsCount } = request
+        const { runId, projectId, workerHandlerId, status, tags, httpRequestId, stepNameToTest, logsFileId, failedStep, startTime, finishTime, stepResponse, pauseMetadata, stepsCount, stepTraces } = request
 
         const nonSupportedStatuses = [FlowRunStatus.RUNNING, FlowRunStatus.SUCCEEDED, FlowRunStatus.PAUSED]
         if (!nonSupportedStatuses.includes(status) && !isNil(workerHandlerId) && !isNil(httpRequestId)) {
@@ -48,6 +48,7 @@ export const sandboxSockerHandler = (log: FastifyBaseLogger) => ({
             tags,
             pauseMetadata,
             stepsCount,
+            stepTraces,
         })
 
         if (!isNil(stepNameToTest) && !isNil(stepResponse)) {

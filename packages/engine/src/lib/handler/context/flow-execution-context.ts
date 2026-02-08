@@ -1,4 +1,4 @@
-import { assertEqual, EngineGenericError, executionJournal, FailedStep, FlowActionType, FlowRunStatus, GenericStepOutput, isNil, LoopStepOutput, LoopStepResult, PauseMetadata, PauseType, RespondResponse, StepOutput, StepOutputStatus } from '@activepieces/shared'
+import { assertEqual, EngineGenericError, executionJournal, FailedStep, FlowActionType, FlowRunStatus, GenericStepOutput, isNil, LoopStepOutput, LoopStepResult, PauseMetadata, PauseType, RespondResponse, StepOutput, StepOutputStatus, createStepTrace, StepExecutionTrace } from '@activepieces/shared'
 import dayjs from 'dayjs'
 import { nanoid } from 'nanoid'
 import { loggingUtils } from '../../helper/logging-utils'
@@ -26,6 +26,7 @@ export class FlowExecutorContext {
     currentPath: StepExecutionPath
     stepNameToTest?: boolean
     stepsCount: number
+    stepTraces: readonly StepExecutionTrace[]
 
     /**
      * Execution time in milliseconds
@@ -41,6 +42,7 @@ export class FlowExecutorContext {
         this.currentPath = copyFrom?.currentPath ?? StepExecutionPath.empty()
         this.stepNameToTest = copyFrom?.stepNameToTest ?? false
         this.stepsCount = copyFrom?.stepsCount ?? 0
+        this.stepTraces = copyFrom?.stepTraces ?? []
     }
 
     static empty(): FlowExecutorContext {
@@ -124,6 +126,22 @@ export class FlowExecutorContext {
         return new FlowExecutorContext({
             ...this,
             steps: trimmedSteps,
+        })
+    }
+
+    public addStepTrace(stepName: string, stepOutput: StepOutput, startTime: string, retryAttempt?: number): FlowExecutorContext {
+        const trace = createStepTrace({
+            stepName,
+            stepOutput,
+            executionPath: this.currentPath.path,
+            startTime,
+            retryAttempt,
+            tags: Array.from(this.tags),
+        })
+        
+        return new FlowExecutorContext({
+            ...this,
+            stepTraces: [...this.stepTraces, trace],
         })
     }
 

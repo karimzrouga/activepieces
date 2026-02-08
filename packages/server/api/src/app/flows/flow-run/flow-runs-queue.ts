@@ -9,7 +9,8 @@ import { system } from '../../helper/system/system'
 import { projectService } from '../../project/project-service'
 import { jobQueue } from '../../workers/queue/job-queue'
 import { flowService } from '../flow/flow.service'
-import { flowRunRepo } from './flow-run-service'
+import { flowRunRepo, flowTraceRepo } from './flow-run-service'
+import { apId } from '@activepieces/shared'
 import { flowRunSideEffects } from './flow-run-side-effects'
 
 let runsMetadataWorker: Worker<RunsMetadataJobData> | undefined = undefined
@@ -29,7 +30,7 @@ export const runsMetadataQueue = (log: FastifyBaseLogger) => ({
         await queue.init(config)
         runsMetadataWorker = new Worker<RunsMetadataJobData>(
             queueName,
-            async (job) => {
+            async (job:any) => {
                 log.info({
                     jobId: job.id,
                     runId: job.data.runId,
@@ -71,7 +72,15 @@ export const runsMetadataQueue = (log: FastifyBaseLogger) => ({
                                     ...spreadIfDefined('logsFileId', runMetadata.logsFileId),
                                     ...spreadIfDefined('updated', runMetadata.updated),
                                     ...spreadIfDefined('stepsCount', runMetadata.stepsCount),
+                                    ...spreadIfDefined('stepsCount', runMetadata.stepsCount),
                                 })
+                                if (!isNil(runMetadata.stepTraces)) {
+                                    await flowTraceRepo().upsert({
+                                        id: apId(),
+                                        flowRunId: job.data.runId,
+                                        stepTraces: runMetadata.stepTraces,
+                                    }, ['flowRunId'])
+                                }
                                 savedFlowRun = await flowRunRepo().findOneByOrFail({ id: job.data.runId })
                             }
                             else {
@@ -85,6 +94,13 @@ export const runsMetadataQueue = (log: FastifyBaseLogger) => ({
                                     return
                                 }
                                 savedFlowRun = await flowRunRepo().save(runMetadata)
+                                if (!isNil(runMetadata.stepTraces)) {
+                                    await flowTraceRepo().upsert({
+                                        id: apId(),
+                                        flowRunId: savedFlowRun.id,
+                                        stepTraces: runMetadata.stepTraces,
+                                    }, ['flowRunId'])
+                                }
                             }
 
                             const parentRunId = savedFlowRun.parentRunId

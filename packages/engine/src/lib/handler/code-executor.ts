@@ -18,8 +18,20 @@ export const codeExecutor: BaseExecutor<CodeAction> = {
         if (executionState.isCompleted({ stepName: action.name })) {
             return executionState
         }
+        
+        // Capture start time for trace
+        const startTime = new Date().toISOString()
+        
         const resultExecution = await runWithExponentialBackoff(executionState, action, constants, executeAction)
-        return continueIfFailureHandler(resultExecution, action, constants)
+        const finalResult = await continueIfFailureHandler(resultExecution, action, constants)
+        
+        // Add execution trace
+        const stepOutput = finalResult.getStepOutput(action.name)
+        if (stepOutput) {
+            return finalResult.addStepTrace(action.name, stepOutput, startTime)
+        }
+        
+        return finalResult
     },
 }
 

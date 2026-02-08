@@ -126,6 +126,7 @@ export const progressService = {
                 }) ? dayjs().toISOString() : undefined,
                 tags: Array.from(flowExecutorContext.tags),
                 stepsCount: flowExecutorContext.stepsCount,
+                stepTraces: Array.from(flowExecutorContext.stepTraces),
             }
             await sendLogsUpdate(request)
         })

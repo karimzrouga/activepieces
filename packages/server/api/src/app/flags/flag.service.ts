@@ -4,6 +4,7 @@ import { repoFactory } from '../core/db/repo-factory'
 import { domainHelper } from '../ee/custom-domains/domain-helper'
 import { FlagEntity } from './flag.entity'
 import { defaultTheme } from './theme'
+import { system } from '../helper/system/system'
 
 const flagRepo = repoFactory(FlagEntity)
 
@@ -31,7 +32,7 @@ export const flagService = {
         flags.push(
             {
                 id: ApFlagId.ENVIRONMENT,
-                value: 'production',
+                value: system.get(AppSystemProp.ENVIRONMENT),
                 created,
                 updated,
             },
@@ -175,49 +176,53 @@ export const flagService = {
             },
             {
                 id: ApFlagId.MAX_FILE_SIZE_MB,
-                value: 100,
+                value: system.getNumber(AppSystemProp.MAX_RECORDS_PER_TABLE),
                 created,
                 updated,
             },
             {
                 id: ApFlagId.MAX_FIELDS_PER_TABLE,
-                value: 200,
+                value: system.getNumber(AppSystemProp.MAX_FIELDS_PER_TABLE),
                 created,
                 updated,
             },
             {
                 id: ApFlagId.MAX_RECORDS_PER_TABLE,
-                value: 100000,
+                value: system.getNumber(AppSystemProp.MAX_RECORDS_PER_TABLE),
                 created,
                 updated,
             },
             {
                 id: ApFlagId.EXECUTION_DATA_RETENTION_DAYS,
-                value: 365,
+                value: system.getNumber(AppSystemProp.EXECUTION_DATA_RETENTION_DAYS),
+
                 created,
                 updated,
             },
             {
                 id: ApFlagId.FLOW_RUN_TIME_SECONDS,
-                value: 900,
+                            value: system.getNumberOrThrow(AppSystemProp.FLOW_TIMEOUT_SECONDS),
+
                 created,
                 updated,
             },
             {
                 id: ApFlagId.FLOW_RUN_MEMORY_LIMIT_KB,
-                value: 512000,
+                             value: system.getNumber(AppSystemProp.SANDBOX_MEMORY_LIMIT),
+
                 created,
                 updated,
             },
             {
                 id: ApFlagId.PAUSED_FLOW_TIMEOUT_DAYS,
-                value: 30,
+                value: system.getNumber(AppSystemProp.PAUSED_FLOW_TIMEOUT_DAYS),
                 created,
                 updated,
             },
             {
                 id: ApFlagId.WEBHOOK_TIMEOUT_SECONDS,
-                value: 60,
+                                value: system.getNumber(AppSystemProp.WEBHOOK_TIMEOUT_SECONDS),
+
                 created,
                 updated,
             },
